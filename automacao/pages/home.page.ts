@@ -8,6 +8,7 @@ export class HomePage {
     readonly criarAnuncioLink: Locator;
     readonly cardsAnuncio: Locator;
     readonly whatsappLinks: Locator;
+    readonly nhanuncio: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -17,6 +18,7 @@ export class HomePage {
         this.criarAnuncioLink = page.getByRole('link', { name: 'Criar anúncio', exact: true });
         this.cardsAnuncio = page.locator('main .grid > div');
         this.whatsappLinks = page.getByRole('link', { name: /Conversar no WhatsApp/ });
+        this.nhanuncio = page.getByText('Nenhum anúncio encontrado.')
     }
 
     async acessar() {
