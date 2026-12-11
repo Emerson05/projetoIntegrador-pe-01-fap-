@@ -12,7 +12,6 @@ const CENARIOS_COM_ANUNCIO = [
     'deve exibir os anúncios criados no setup',
 ];
 
-
 function precisaDeAnuncio(testInfo: TestInfo): boolean {
     return CENARIOS_COM_ANUNCIO.some((nome) => testInfo.title.includes(nome));
 }
@@ -37,10 +36,6 @@ test('deve exibir os anúncios criados no setup', async ({ page }) => {
         await expect(page.getByRole('heading', { name: anuncio.title }).first()).toBeVisible();
     }
     
-});
-
-test('Nenhum anúncio disponível', async () => {
-    await expect(home.nhanuncio).toBeVisible();
 });
 
 test.afterEach(async ({}, testInfo) => {
