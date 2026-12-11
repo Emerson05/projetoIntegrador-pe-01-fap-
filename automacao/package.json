@@ -5,10 +5,13 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.65.2",
-    "@types/node": "^26.6.11"
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   },
   "scripts": {},
   "dependencies": {
-    "playwright": "^1.65.2"
+    "playwright": "^1.65.2",
+    "dotenv": "^18.0.10",
+    "mysql2": "^3.26.6"
   }
 }

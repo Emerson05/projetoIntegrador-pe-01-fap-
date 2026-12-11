@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, TestInfo } from '@playwright/test';
 import { VendeAiApi } from '../api_helper/vendeai_api';
 import { anunciosParaSetup } from '../teste_data/anuncios';
 import { HomePage } from '../pages/home.page';
@@ -8,15 +8,24 @@ const api = new VendeAiApi();
 let home : HomePage;
 let criar_anuncio : CriarAnuncioPage;
 
+const CENARIOS_COM_ANUNCIO = [
+    'deve exibir os anúncios criados no setup',
+];
 
-test.beforeAll(async () => {
-   
-    await api.criarMassaDeAnuncios(anunciosParaSetup);
-});
+function precisaDeAnuncio(testInfo: TestInfo): boolean {
+    return CENARIOS_COM_ANUNCIO.some((nome) => testInfo.title.includes(nome));
+}
 
-test.beforeEach(async ({ page }) => {
+let idsAnunciosDoTeste: string[] = [];
+
+test.beforeEach(async ({ page }, testInfo) => {
+    idsAnunciosDoTeste = [];
     criar_anuncio = new CriarAnuncioPage(page);
     home = new HomePage(page);
+    if (precisaDeAnuncio(testInfo)) {
+        idsAnunciosDoTeste = await api.criarMassaDeAnuncios();
+    }
+
     await home.acessar();
 });
 
@@ -29,9 +38,13 @@ test('deve exibir os anúncios criados no setup', async ({ page }) => {
     
 });
 
-test.afterEach(async() =>{
-    
-}),
+test.afterEach(async ({}, testInfo) => {
+    if (precisaDeAnuncio(testInfo) && idsAnunciosDoTeste.length > 0) {
+        await api.teardown(idsAnunciosDoTeste);
+        idsAnunciosDoTeste = [];
+    }
+});
+
 
 test.afterAll(async () => {
     
