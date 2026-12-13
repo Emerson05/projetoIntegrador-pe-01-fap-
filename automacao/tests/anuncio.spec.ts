@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { test as base, expect, TestInfo } from '@playwright/test';
+import { test, expect, TestInfo } from '@playwright/test';
 import { VendeAiApi } from '../api_helper/vendeai_api';
 import { anunciosParaSetup } from '../teste_data/anuncios';
 import { HomePage } from '../pages/home.page';
@@ -20,52 +20,59 @@ function precisaDeAnuncio(testInfo: TestInfo): boolean {
     return CENARIOS_COM_ANUNCIO.some((nome) => testInfo.title.includes(nome));
 }
 
-interface DadosDoTeste {
-    idsAnuncios: string[];
-    vendedoresParaLimpeza: string[];
-}
+// Variável para armazenar os IDs dos anúncios criados durante o teste, permitindo sua remoção no teardown.
+let idsAnunciosDoTeste: string[] = [];
+// Variável para armazenar o ID do vendedor do anúncio criado durante o teste, permitindo sua remoção no teardown.
+let vendedorIdDoAnuncioCriado: string | undefined;
 
-/** Mantém os dados criados e removidos isolados em cada execução de teste. */
-const test = base.extend<{ dadosDoTeste: DadosDoTeste }>({
-    dadosDoTeste: [async ({ page }, use, testInfo) => {
-        const dados: DadosDoTeste = {
-            idsAnuncios: [],
-            vendedoresParaLimpeza: [],
-        };
+let criar_anuncio: CriarAnuncioPage;
+let home: HomePage;
 
-        try {
-            if (CENARIOS_COM_LISTA_VAZIA.includes(testInfo.title)) {
-                await page.route('**/products', (route) => {
-                    // Mantém as gravações reais; somente a consulta da lista deve retornar vazia.
-                    if (route.request().method() !== 'GET') return route.continue();
-                    return route.fulfill({
-                        status: 200,
-                        contentType: 'application/json',
-                        body: '[]',
-                    });
-                });
-            }
+/** Prepara os dados específicos do cenário e abre a página inicial antes do teste. */
+test.beforeEach(async ({ page }, testInfo) => {
+    // Se o cenário exige anúncios, cria-os via API e armazena os IDs para remoção posterior.
+    idsAnunciosDoTeste = [];
+    // Se o cenário exige um anúncio criado durante o teste, armazena o ID do vendedor para remoção posterior.
+    vendedorIdDoAnuncioCriado = undefined;
 
-            if (precisaDeAnuncio(testInfo)) {
-                dados.idsAnuncios = await api.criarMassaDeAnuncios();
-            }
+    criar_anuncio = new CriarAnuncioPage(page);
+    home = new HomePage(page);
 
-            await use(dados);
-        } finally {
-            for (const vendedorId of dados.vendedoresParaLimpeza) {
-                dados.idsAnuncios.push(...await api.buscarIdsPorVendedor(vendedorId));
-            }
+    if (CENARIOS_COM_LISTA_VAZIA.includes(testInfo.title)) {
+        await page.route('**/products', (route) => {
+            // Intercepta a requisição GET para /products e retorna uma resposta simulada com uma lista vazia.
+            if (route.request().method() !== 'GET') return route.continue();
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: '[]',
+            });
+        });
+    }
 
-            if (dados.idsAnuncios.length > 0) {
-                await api.teardown([...new Set(dados.idsAnuncios)]);
-            }
-        }
-    }, { auto: true }],
+    // Cria anúncios via API.
+    if (precisaDeAnuncio(testInfo)) {
+        idsAnunciosDoTeste = await api.criarMassaDeAnuncios();
+    }
+
+    await home.acessar();
 });
 
-/** Abre a página inicial para cada cenário. */
-test.beforeEach(async ({ page }) => {
-    await new HomePage(page).acessar();
+test.afterEach(async () => {
+    // Remove os anúncios criados durante o teste, se houver.
+    if (vendedorIdDoAnuncioCriado) {
+        // Busca os IDs dos anúncios criados pelo vendedor durante o teste e adiciona à lista de IDs para remoção.
+        idsAnunciosDoTeste.push(...await api.buscarIdsPorVendedor(vendedorIdDoAnuncioCriado));
+    }
+
+    // Remove os anúncios criados no setup, se houver.
+    if (idsAnunciosDoTeste.length > 0) {
+        // Remove os anúncios criados durante o teste e no setup, garantindo que não haja duplicatas.
+        await api.teardown([...new Set(idsAnunciosDoTeste)]);
+        idsAnunciosDoTeste = [];
+    }
+
+    vendedorIdDoAnuncioCriado = undefined;
 });
 
 /** Confirma que os anúncios criados no setup são exibidos na página inicial. */
@@ -87,16 +94,13 @@ test('Nenhum anúncio deve ser exibido quando não houver anúncios cadastrados'
 });
 
 /** Cria um anúncio pela interface, valida o POST e confirma sua exibição na lista. */
-test('deve criar um novo anúncio e exibi-lo na lista', async ({ page, dadosDoTeste }) => {
-    const home = new HomePage(page);
-    const criarAnuncio = new CriarAnuncioPage(page);
-
-    // permite limpar este anúncio sem afetar dados existentes.
+test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
     const sellerId = `playwright-${randomUUID()}`;
-    dadosDoTeste.vendedoresParaLimpeza.push(sellerId);
+    // Armazena o ID do vendedor do anúncio criado para remoção no teardown.
+    vendedorIdDoAnuncioCriado = sellerId;
 
     await home.abrirFormularioDeAnuncio();
-    await criarAnuncio.preencher({
+    await criar_anuncio.preencher({
         title: 'Novo Anúncio',
         description: 'Descrição do novo anúncio',
         priceInCents: 10000,
@@ -108,10 +112,10 @@ test('deve criar um novo anúncio e exibi-lo na lista', async ({ page, dadosDoTe
     const respostaPublicacao = page.waitForResponse((response) =>
         response.request().method() === 'POST' && response.url().endsWith('/products'),
     );
-    await criarAnuncio.publicar();
+    await criar_anuncio.publicar();
     expect((await respostaPublicacao).ok()).toBeTruthy();
 
-    await criarAnuncio.abrirListaDeAnuncios();
+    await criar_anuncio.abrirListaDeAnuncios();
     await expect(page.getByRole('heading', { name: 'Novo Anúncio' }).first()).toBeVisible();
     await expect(page.getByText('Descrição do novo anúncio')).toBeVisible();
     await expect(page.getByText('R$ 100.00')).toBeVisible();
