@@ -125,3 +125,19 @@ test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
     });
     await expect(cardNovoAnuncio.getByText('Eletrônicos', { exact: true })).toBeVisible();
 });
+
+test('não deve permitir criar anúncio sem preencher os campos obrigatórios', async ({ page }) => {
+    await home.abrirFormularioDeAnuncio();
+
+    await criar_anuncio.publicar();
+
+    // Verifica se continua na página de criação
+    await expect(page.getByRole('heading', {
+        name: 'Criar anúncio'
+    })).toBeVisible();
+
+    // Verifica se nenhum anúncio foi publicado
+    await expect(page.getByRole('heading', {
+        name: 'Novo Anúncio'
+    })).toHaveCount(0);
+});
