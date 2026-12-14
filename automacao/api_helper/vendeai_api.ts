@@ -69,7 +69,6 @@ export class VendeAiApi extends ApiBase {
 
         if (hasStringId(resposta)) return resposta;
 
-        // Algumas respostas não incluem o ID; a comparação identifica o registro recém-criado.
         const novosIds = (await this.buscarIdsPorVendedor(anuncio.sellerId))
             .filter((id) => !idsExistentes.has(id));
 

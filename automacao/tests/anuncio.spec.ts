@@ -119,5 +119,8 @@ test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'Novo Anúncio' }).first()).toBeVisible();
     await expect(page.getByText('Descrição do novo anúncio')).toBeVisible();
     await expect(page.getByText('R$ 100.00')).toBeVisible();
-    await expect(page.getByText('Eletrônicos')).toBeVisible();
+    const cardNovoAnuncio = home.cardsAnuncio.filter({
+        has: page.getByRole('heading', { name: 'Novo Anúncio', exact: true }),
+    });
+    await expect(cardNovoAnuncio.getByText('Eletrônicos', { exact: true })).toBeVisible();
 });
