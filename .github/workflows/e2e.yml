@@ -21,8 +21,7 @@ jobs:
           repository: GustavoDevSenai/vendeai
           ref: master
           path: vendeai
-          # Se o repositório vendeai for privado, adicione um token nos Secrets:
-          # token: ${{ secrets.VENDEAI_REPO_TOKEN }}
+
 
       - name: Ajustar URL da API no frontend do vendeai para o runner Docker
         run: |
