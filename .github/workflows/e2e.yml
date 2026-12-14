@@ -1,0 +1,80 @@
+name: E2E Playwright
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout da automação de testes
+        uses: actions/checkout@v4
+
+      - name: Checkout da aplicação (vendeai)
+        uses: actions/checkout@v4
+        with:
+          repository: GustavoDevSenai/vendeai
+          ref: master
+          path: vendeai
+          # Se o repositório vendeai for privado, adicione um token nos Secrets:
+          # token: ${{ secrets.VENDEAI_REPO_TOKEN }}
+
+      - name: Preparar arquivos de ambiente e pastas de saída
+        run: |
+          mkdir -p automacao/playwright-report automacao/test-results
+
+          cat << 'EOF' > vendeai/backend/.env
+          DB_HOST=mysql
+          DB_PORT=3306
+          DB_USER=root
+          DB_PASSWORD=root
+          DB_NAME=vendeai
+          EOF
+
+          cat << 'EOF' > automacao/.env
+          DB_HOST=127.0.0.1
+          DB_PORT=3306
+          DB_PASSWORD=root
+          DB_USER=root
+          DB_DATABASE=vendeai
+          DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true
+          EOF
+
+      - name: Subir aplicação (vendeai)
+        run: docker compose -p vendeai -f vendeai/docker-compose.yml up -d --build
+
+      - name: Aguardar backend e frontend ficarem prontos
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:3011/products >/dev/null && curl -sf http://127.0.0.1:3012 >/dev/null; then
+              echo "Backend e frontend prontos!"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Timeout aguardando a aplicação inicializar."
+          docker compose -p vendeai -f vendeai/docker-compose.yml ps
+          docker compose -p vendeai -f vendeai/docker-compose.yml logs
+          exit 1
+
+      - name: Executar testes Playwright via Docker
+        run: docker compose -f automacao/compose.test.yml run -e CI=true --build --rm playwright
+
+      - name: Publicar relatório e evidências do Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            automacao/playwright-report/
+            automacao/test-results/
+          retention-days: 14
+
+      - name: Encerrar containers do vendeai
+        if: always()
+        run: docker compose -p vendeai -f vendeai/docker-compose.yml down -v

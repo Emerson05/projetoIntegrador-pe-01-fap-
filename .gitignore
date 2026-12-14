@@ -1,0 +1,11 @@
+# Aplicação testada (repositório separado do time de desenvolvimento)
+vendeai/
+
+# Artefatos locais do Playwright
+automacao/playwright-report/
+automacao/test-results/
+automacao/blob-report/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
