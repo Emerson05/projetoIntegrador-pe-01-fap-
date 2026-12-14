@@ -112,10 +112,11 @@ test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
     const respostaPublicacao = page.waitForResponse((response) =>
         response.request().method() === 'POST' && response.url().endsWith('/products'),
     );
+
     await criar_anuncio.publicar();
     expect((await respostaPublicacao).ok()).toBeTruthy();
-
     await criar_anuncio.abrirListaDeAnuncios();
+
     await expect(page.getByRole('heading', { name: 'Novo Anúncio' }).first()).toBeVisible();
     await expect(page.getByText('Descrição do novo anúncio')).toBeVisible();
     await expect(page.getByText('R$ 100.00')).toBeVisible();

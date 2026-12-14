@@ -29,5 +29,7 @@ export class HomePage {
     /** Abre o formulário pelo link de criação exibido na página inicial. */
     async abrirFormularioDeAnuncio() {
         await this.criarAnuncioLink.click();
+        await this.page.waitForURL('**/criar-anuncio');
+        await this.page.waitForLoadState('networkidle')
     }
 }
