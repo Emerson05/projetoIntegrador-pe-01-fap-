@@ -24,6 +24,12 @@ jobs:
           # Se o repositório vendeai for privado, adicione um token nos Secrets:
           # token: ${{ secrets.VENDEAI_REPO_TOKEN }}
 
+      - name: Ajustar URL da API no frontend do vendeai para o runner Docker
+        run: |
+          sed -i 's|"/api/products"|"http://127.0.0.1:3011/products"|g' \
+            vendeai/frontend/app/anuncios/page.tsx \
+            vendeai/frontend/app/criar-anuncio/page.tsx
+
       - name: Preparar arquivos de ambiente e pastas de saída
         run: |
           mkdir -p automacao/playwright-report automacao/test-results
