@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { test, expect, TestInfo } from '@playwright/test';
 import { VendeAiApi } from '../api_helper/vendeai_api';
 import { anunciosParaSetup } from '../teste_data/anuncios';
@@ -5,23 +6,51 @@ import { HomePage } from '../pages/home.page';
 import { CriarAnuncioPage } from '../pages/criar_anuncio.page';
 
 const api = new VendeAiApi();
-let home : HomePage;
-let criar_anuncio : CriarAnuncioPage;
 
+// Estes títulos definem quais cenários recebem dados de setup ou uma lista vazia simulada.
 const CENARIOS_COM_ANUNCIO = [
     'deve exibir os anúncios criados no setup',
 ];
+const CENARIOS_COM_LISTA_VAZIA = [
+    'Nenhum anúncio deve ser exibido quando não houver anúncios cadastrados',
+];
 
+/** Indica se o título do teste exige anúncios criados previamente no banco. */
 function precisaDeAnuncio(testInfo: TestInfo): boolean {
     return CENARIOS_COM_ANUNCIO.some((nome) => testInfo.title.includes(nome));
 }
 
+// Variável para armazenar os IDs dos anúncios criados durante o teste, permitindo sua remoção no teardown.
 let idsAnunciosDoTeste: string[] = [];
+// Variável para armazenar o ID do vendedor do anúncio criado durante o teste, permitindo sua remoção no teardown.
+let vendedorIdDoAnuncioCriado: string | undefined;
 
+let criar_anuncio: CriarAnuncioPage;
+let home: HomePage;
+
+/** Prepara os dados específicos do cenário e abre a página inicial antes do teste. */
 test.beforeEach(async ({ page }, testInfo) => {
+    // Se o cenário exige anúncios, cria-os via API e armazena os IDs para remoção posterior.
     idsAnunciosDoTeste = [];
+    // Se o cenário exige um anúncio criado durante o teste, armazena o ID do vendedor para remoção posterior.
+    vendedorIdDoAnuncioCriado = undefined;
+
     criar_anuncio = new CriarAnuncioPage(page);
     home = new HomePage(page);
+
+    if (CENARIOS_COM_LISTA_VAZIA.includes(testInfo.title)) {
+        await page.route('**/products', (route) => {
+            // Intercepta a requisição GET para /products e retorna uma resposta simulada com uma lista vazia.
+            if (route.request().method() !== 'GET') return route.continue();
+            return route.fulfill({
+                status: 200,
+                contentType: 'application/json',
+                body: '[]',
+            });
+        });
+    }
+
+    // Cria anúncios via API.
     if (precisaDeAnuncio(testInfo)) {
         idsAnunciosDoTeste = await api.criarMassaDeAnuncios();
     }
@@ -29,23 +58,86 @@ test.beforeEach(async ({ page }, testInfo) => {
     await home.acessar();
 });
 
+test.afterEach(async () => {
+    // Remove os anúncios criados durante o teste, se houver.
+    if (vendedorIdDoAnuncioCriado) {
+        // Busca os IDs dos anúncios criados pelo vendedor durante o teste e adiciona à lista de IDs para remoção.
+        idsAnunciosDoTeste.push(...await api.buscarIdsPorVendedor(vendedorIdDoAnuncioCriado));
+    }
+
+    // Remove os anúncios criados no setup, se houver.
+    if (idsAnunciosDoTeste.length > 0) {
+        // Remove os anúncios criados durante o teste e no setup, garantindo que não haja duplicatas.
+        await api.teardown([...new Set(idsAnunciosDoTeste)]);
+        idsAnunciosDoTeste = [];
+    }
+
+    vendedorIdDoAnuncioCriado = undefined;
+});
+
+/** Confirma que os anúncios criados no setup são exibidos na página inicial. */
 test('deve exibir os anúncios criados no setup', async ({ page }) => {
+    const home = new HomePage(page);
     await expect(home.titulo).toBeVisible();
 
     for (const anuncio of anunciosParaSetup) {
         await expect(page.getByRole('heading', { name: anuncio.title }).first()).toBeVisible();
     }
-    
 });
 
-test.afterEach(async ({}, testInfo) => {
-    if (precisaDeAnuncio(testInfo) && idsAnunciosDoTeste.length > 0) {
-        await api.teardown(idsAnunciosDoTeste);
-        idsAnunciosDoTeste = [];
-    }
+/** Verifica o estado vazio simulando uma resposta sem anúncios para a listagem. */
+test('Nenhum anúncio deve ser exibido quando não houver anúncios cadastrados', async ({ page }) => {
+    const home = new HomePage(page);
+    await expect(home.titulo).toBeVisible();
+    await expect(home.cardsAnuncio).toHaveCount(0);
+    await expect(page.getByText('Nenhum anúncio encontrado.')).toBeVisible();
 });
 
+/** Cria um anúncio pela interface, valida o POST e confirma sua exibição na lista. */
+test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
+    const sellerId = `playwright-${randomUUID()}`;
+    // Armazena o ID do vendedor do anúncio criado para remoção no teardown.
+    vendedorIdDoAnuncioCriado = sellerId;
 
-test.afterAll(async () => {
-    
+    await home.abrirFormularioDeAnuncio();
+    await criar_anuncio.preencher({
+        title: 'Novo Anúncio',
+        description: 'Descrição do novo anúncio',
+        priceInCents: 10000,
+        sellerId,
+        categoryId: 'Eletrônicos',
+    });
+
+    // Registra a espera antes do clique para não perder a resposta do POST.
+    const respostaPublicacao = page.waitForResponse((response) =>
+        response.request().method() === 'POST' && response.url().endsWith('/products'),
+    );
+
+    await criar_anuncio.publicar();
+    expect((await respostaPublicacao).ok()).toBeTruthy();
+    await criar_anuncio.abrirListaDeAnuncios();
+
+    await expect(page.getByRole('heading', { name: 'Novo Anúncio' }).first()).toBeVisible();
+    await expect(page.getByText('Descrição do novo anúncio')).toBeVisible();
+    await expect(page.getByText('R$ 100.00')).toBeVisible();
+    const cardNovoAnuncio = home.cardsAnuncio.filter({
+        has: page.getByRole('heading', { name: 'Novo Anúncio', exact: true }),
+    });
+    await expect(cardNovoAnuncio.getByText('Eletrônicos', { exact: true })).toBeVisible();
+});
+
+test('não deve permitir criar anúncio sem preencher os campos obrigatórios', async ({ page }) => {
+    await home.abrirFormularioDeAnuncio();
+
+    await criar_anuncio.publicar();
+
+    // Verifica se continua na página de criação
+    await expect(page.getByRole('heading', {
+        name: 'Criar anúncio'
+    })).toBeVisible();
+
+    // Verifica se nenhum anúncio foi publicado
+    await expect(page.getByRole('heading', {
+        name: 'Novo Anúncio'
+    })).toHaveCount(0);
 });

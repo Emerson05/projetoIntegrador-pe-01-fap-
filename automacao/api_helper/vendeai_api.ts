@@ -9,6 +9,7 @@ config({ path: resolve(__dirname, '../.env') });
 
 export const API_BASE_URL = process.env.VENDEAI_API_URL ?? 'http://127.0.0.1:3011';
 
+/** Verifica se uma resposta da API contém um ID textual utilizável. */
 function hasStringId(value: unknown): value is Json & { id: string } {
     return typeof value === 'object'
         && value !== null
@@ -16,6 +17,7 @@ function hasStringId(value: unknown): value is Json & { id: string } {
         && typeof value.id === 'string';
 }
 
+/** Valida e reúne as variáveis de ambiente exigidas pela conexão MySQL. */
 function getDatabaseConfig(): ConnectionOptions {
         const host = process.env.DB_HOST;
         const user = process.env.DB_USER;
@@ -40,10 +42,12 @@ function getDatabaseConfig(): ConnectionOptions {
 }
 
 export class VendeAiApi extends ApiBase {
+    /** Cria um cliente da API usando a URL informada ou a configuração do ambiente. */
     constructor(baseUrl:string = API_BASE_URL) {
         super(baseUrl);
     }
 
+    /** Executa uma operação na conexão MySQL e sempre a fecha ao terminar. */
     private async withConnection<T>(action: (connection: Connection) => Promise<T>): Promise<T> {
         const connection = await createConnection(getDatabaseConfig());
         try {
@@ -53,10 +57,12 @@ export class VendeAiApi extends ApiBase {
         }
     }
 
+    /** Consulta os anúncios pela API da aplicação. */
     async listarAnuncios() {
         return this.get('/products');
     }
 
+    /** Cria um anúncio e identifica seu ID mesmo quando a API não o retorna. */
     async criarAnuncio(anuncio: NovoAnuncio) {
         const idsExistentes = new Set(await this.buscarIdsPorVendedor(anuncio.sellerId));
         const resposta = await this.post<unknown>('/products', { ...anuncio });
@@ -77,7 +83,8 @@ export class VendeAiApi extends ApiBase {
         return { ...anuncio, id: novosIds[0] };
     }
 
-    private buscarIdsPorVendedor(sellerId: string): Promise<string[]> {
+    /** Retorna os IDs dos anúncios associados ao vendedor informado. */
+    buscarIdsPorVendedor(sellerId: string): Promise<string[]> {
         return this.withConnection(async (connection) => {
             const [rows] = await connection.execute<RowDataPacket[]>(
                 'SELECT id FROM product_listings WHERE sellerId = ?',
@@ -96,6 +103,7 @@ export class VendeAiApi extends ApiBase {
         });
     }
 
+    /** Cria os anúncios de setup e remove os já criados se alguma criação falhar. */
     async criarMassaDeAnuncios(): Promise<string[]> {
         const ids: string[] = [];
         try {
@@ -105,11 +113,13 @@ export class VendeAiApi extends ApiBase {
             }
             return ids;
         } catch (error) {
+            // Remove os registros de teste criados antes da falha de uma requisição posterior.
             await this.teardown(ids);
             throw error;
         }
     }
 
+    /** Remove do banco os anúncios identificados pelos IDs fornecidos. */
     async teardown(ids: string[]): Promise<void> {
         if (ids.length === 0) return;
 
