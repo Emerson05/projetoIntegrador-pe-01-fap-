@@ -30,6 +30,10 @@ export default defineConfig({
     // O proxy do runner Docker encaminha esta porta para o serviço frontend.
     baseURL:'http://127.0.0.1:3012',
     trace: 'on-first-retry',
+
+      launchOptions: {
+      slowMo: 2000,
+    },
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
   
   },

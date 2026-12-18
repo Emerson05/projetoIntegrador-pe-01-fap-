@@ -15,7 +15,7 @@ O Compose constrói (ou atualiza) a imagem, executa a suíte e remove o containe
 Com o Docker Compose principal da aplicação já iniciado, execute na raiz do repositório:
 
 ```powershell
-docker compose -f automacao\compose.test.yml run --rm -p 9323:9323 playwright sh -c 'socat TCP-LISTEN:3011,bind=127.0.0.1,fork,reuseaddr TCP:backend:3001 & socat TCP-LISTEN:3012,bind=127.0.0.1,fork,reuseaddr TCP:frontend:3000 & npx playwright test --ui --ui-host=0.0.0.0 --ui-port=9323'
+docker compose -f automacao\compose.test.yml run --build --rm -p 9323:9323 playwright sh -c 'socat TCP-LISTEN:3011,bind=127.0.0.1,fork,reuseaddr TCP:backend:3001 & socat TCP-LISTEN:3012,bind=127.0.0.1,fork,reuseaddr TCP:frontend:3000 & npx playwright test --ui --ui-host=0.0.0.0 --ui-port=9323'
 ```
 
 Enquanto o comando estiver em execução, abra `http://localhost:9323` no navegador para usar a interface do Playwright. Encerre a sessão com `Ctrl+C`; o container será removido ao final. Esse comando é executado manualmente e não altera os workflows.
