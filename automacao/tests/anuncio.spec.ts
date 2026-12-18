@@ -141,3 +141,32 @@ test('não deve permitir criar anúncio sem preencher os campos obrigatórios', 
         name: 'Novo Anúncio'
     })).toHaveCount(0);
 });
+
+test('não deve publicar anúncio com descrição de 606 caracteres', async ({ page }) => {
+    // Repete o texto até formar uma descrição com exatamente 606 caracteres.
+    const descricao = 'Lorem ipsum dolor sit amet, consectetur Excepteur sint occaecat cupidatat non proident.'
+        .repeat(7)
+        .slice(0, 606);
+    const sellerId = `playwright-${randomUUID()}`;
+    vendedorIdDoAnuncioCriado = sellerId;
+    const titulo = `Anúncio ${randomUUID()}`;
+    await home.abrirFormularioDeAnuncio();
+    await criar_anuncio.preencher({
+        title: titulo,
+        description: descricao,
+        priceInCents: 500000,
+        sellerId,
+        categoryId: 'Eletrônicos',
+    });
+
+    await expect(criar_anuncio.descricao).toHaveValue(descricao);
+    expect(descricao).toHaveLength(606);
+
+    await criar_anuncio.publicar();
+    // Aguarda o término das requisições do envio antes de consultar a lista.
+    await page.waitForLoadState('networkidle');
+    await criar_anuncio.abrirListaDeAnuncios();
+    // Aguarda o carregamento dos anúncios antes de verificar que não foi publicado.
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
+});
