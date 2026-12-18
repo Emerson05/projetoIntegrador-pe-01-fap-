@@ -126,22 +126,62 @@ test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
     await expect(cardNovoAnuncio.getByText('Eletrônicos', { exact: true })).toBeVisible();
 });
 
-test('não deve permitir criar anúncio sem preencher os campos obrigatórios', async ({ page }) => {
-    await home.abrirFormularioDeAnuncio();
+//Emerson
+test('Validação de Campos Obrigatórios e Mensagens de Erro', async ({ page }) => {
+   await home.abrirFormularioDeAnuncio();
+
+    // Verifica se os campos têm o "*" de obrigatório
+    await expect(page.getByText('Título *')).toBeVisible();
+    await expect(page.getByText('Descrição *')).toBeVisible();
+    await expect(page.getByText('Preço *')).toBeVisible();
+    await expect(page.getByText('Vendedor *')).toBeVisible();
+    await expect(page.getByText('Categoria *')).toBeVisible();
 
     await criar_anuncio.publicar();
 
-    // Verifica se continua na página de criação
-    await expect(page.getByRole('heading', {
-        name: 'Criar anúncio'
-    })).toBeVisible();
+    // Verifica se continuou na tela de cadastro
+    await expect(page.getByRole('heading', { name: 'Criar anúncio' })).toBeVisible();
 
-    // Verifica se nenhum anúncio foi publicado
-    await expect(page.getByRole('heading', {
-        name: 'Novo Anúncio'
-    })).toHaveCount(0);
+    // Verifica se aparece mensagem de erro para cada campo
+    await expect(page.getByText('Título é obrigatório')).toBeVisible();
+    await expect(page.getByText('Descrição é obrigatória')).toBeVisible();
+    await expect(page.getByText('Preço é obrigatório')).toBeVisible();
+    await expect(page.getByText('Vendedor é obrigatório')).toBeVisible();
+    await expect(page.getByText('Categoria é obrigatória')).toBeVisible();
+
 });
 
+//Emerson
+test('não deve criar anúncio com categoria inexistente', async ({ page }) => {
+    const titulo = `Iphone ${randomUUID()}`;
+    const sellerId = `fulano-${randomUUID()}`;
+    // Serve para o afterEach apagar do banco se o anúncio for criado por causa do bug
+    vendedorIdDoAnuncioCriado = sellerId;
+
+    // a. Acessar o cadastro de anúncios
+    await home.abrirFormularioDeAnuncio();
+
+    // b. Preencher os campos com os Dados de Teste
+    await criar_anuncio.preencher({
+        title: titulo,
+        description: 'Teste Categoria.',
+        priceInCents: 500000, // 500000 centavos = R$ 5000,00
+        sellerId,
+        categoryId: '$$',
+    });
+
+    // c. Clicar em publicar o anúncio
+    await criar_anuncio.publicar();
+    await page.waitForLoadState('networkidle');
+
+    // d/e. Abrir a lista e verificar que o anúncio NÃO foi criado
+    await criar_anuncio.abrirListaDeAnuncios();
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
+});
+
+//Thiago
 test('não deve publicar anúncio com descrição de 606 caracteres', async ({ page }) => {
     // Repete o texto até formar uma descrição com exatamente 606 caracteres.
     const descricao = 'Lorem ipsum dolor sit amet, consectetur Excepteur sint occaecat cupidatat non proident.'
@@ -171,6 +211,7 @@ test('não deve publicar anúncio com descrição de 606 caracteres', async ({ p
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
 
+//Thiago
 test('não deve publicar anúncio com título composto apenas por caracteres especiais', async ({ page }) => {
     const titulo = '!@#$%^&*()';
     const sellerId = `playwright-${randomUUID()}`;
