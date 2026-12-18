@@ -170,3 +170,34 @@ test('não deve publicar anúncio com descrição de 606 caracteres', async ({ p
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
+
+test('não deve publicar anúncio com título composto apenas por caracteres especiais', async ({ page }) => {
+    const titulo = '!@#$%^&*()';
+    const sellerId = `playwright-${randomUUID()}`;
+    vendedorIdDoAnuncioCriado = sellerId;
+
+    await home.abrirFormularioDeAnuncio();
+    await criar_anuncio.preencher({
+        title: titulo,
+        description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+        priceInCents: 500000,
+        sellerId,
+        categoryId: 'Eletrônicos',
+    });
+
+    // Registra o alerta antes do clique para capturar a resposta de validação.
+    const dialogPromise = page.waitForEvent('dialog');
+    await criar_anuncio.publicar();
+    const dialog = await dialogPromise;
+    const mensagem = dialog.message();
+    // Fecha o alerta para permitir que o teste continue.
+    await dialog.accept();
+    // Confirma que a mensagem comunica a rejeição do anúncio.
+    expect(mensagem).toMatch(/erro/i);
+
+    await page.waitForLoadState('networkidle');
+    await criar_anuncio.abrirListaDeAnuncios();
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
+});
