@@ -242,3 +242,34 @@ test('não deve publicar anúncio com título composto apenas por caracteres esp
 
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
+
+// CT-003 Rafael
+test('Não deve criar anúncio contendo preço com valor negativo', async ({ page }) => {
+    const titulo = `Preço negativo`;
+    const sellerId = `vendedor#${randomUUID()}`;
+
+    await home.abrirFormularioDeAnuncio();
+
+    await criar_anuncio.preencher({
+        title: titulo,
+        description: 'Teste de preço negativo.',
+        priceInCents: -1500,
+        sellerId,
+        categoryId: 'Abaixo de zero',
+    });
+
+    const response = page.waitForResponse('**/products');
+
+    await criar_anuncio.publicar();
+    expect((await response).status()).toBe(400);
+});
+
+// CT-005 Rafael
+test('Não deve conter letras (string) no campo preço', async ({ page }) => {
+    await home.abrirFormularioDeAnuncio();
+
+    await criar_anuncio.preco.pressSequentially('abc');
+    await expect(criar_anuncio.preco).toHaveValue('');
+
+    // await criar_anuncio.publicar();
+});

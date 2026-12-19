@@ -1,7 +1,7 @@
 export interface NovoAnuncio {
     title: string;
     description: string;
-    priceInCents: number;
+    priceInCents: number|string;
     sellerId: string;
     categoryId: string;
 }
