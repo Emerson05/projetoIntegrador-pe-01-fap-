@@ -155,13 +155,10 @@ test('Validação de Campos Obrigatórios e Mensagens de Erro', async ({ page })
 test('não deve criar anúncio com categoria inexistente', async ({ page }) => {
     const titulo = `Iphone ${randomUUID()}`;
     const sellerId = `fulano-${randomUUID()}`;
-    // Serve para o afterEach apagar do banco se o anúncio for criado por causa do bug
     vendedorIdDoAnuncioCriado = sellerId;
 
-    // a. Acessar o cadastro de anúncios
     await home.abrirFormularioDeAnuncio();
 
-    // b. Preencher os campos com os Dados de Teste
     await criar_anuncio.preencher({
         title: titulo,
         description: 'Teste Categoria.',
@@ -170,11 +167,9 @@ test('não deve criar anúncio com categoria inexistente', async ({ page }) => {
         categoryId: '$$',
     });
 
-    // c. Clicar em publicar o anúncio
     await criar_anuncio.publicar();
     await page.waitForLoadState('networkidle');
 
-    // d/e. Abrir a lista e verificar que o anúncio NÃO foi criado
     await criar_anuncio.abrirListaDeAnuncios();
     await page.waitForLoadState('networkidle');
 
