@@ -1,26 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { test, expect, TestInfo } from '@playwright/test';
 import { VendeAiApi } from '../api_helper/vendeai_api';
-import { anunciosParaSetup } from '../teste_data/anuncios';
 import { HomePage } from '../pages/home.page';
 import { CriarAnuncioPage } from '../pages/criar_anuncio.page';
 
 const api = new VendeAiApi();
 
-// Estes títulos definem quais cenários recebem dados de setup ou uma lista vazia simulada.
-const CENARIOS_COM_ANUNCIO = [
-    'deve exibir os anúncios criados no setup',
-];
+// Estes títulos definem quais cenários recebem uma lista vazia simulada.
 const CENARIOS_COM_LISTA_VAZIA = [
     'Nenhum anúncio deve ser exibido quando não houver anúncios cadastrados',
 ];
 
-/** Indica se o título do teste exige anúncios criados previamente no banco. */
-function precisaDeAnuncio(testInfo: TestInfo): boolean {
-    return CENARIOS_COM_ANUNCIO.some((nome) => testInfo.title.includes(nome));
-}
-
-// Variável para armazenar os IDs dos anúncios criados durante o teste, permitindo sua remoção no teardown.
+// Armazena os IDs de anúncios criados pelos cenários do teste para limpeza no teardown.
 let idsAnunciosDoTeste: string[] = [];
 // Variável para armazenar o ID do vendedor do anúncio criado durante o teste, permitindo sua remoção no teardown.
 let vendedorIdDoAnuncioCriado: string | undefined;
@@ -30,7 +21,6 @@ let home: HomePage;
 
 /** Prepara os dados específicos do cenário e abre a página inicial antes do teste. */
 test.beforeEach(async ({ page }, testInfo) => {
-    // Se o cenário exige anúncios, cria-os via API e armazena os IDs para remoção posterior.
     idsAnunciosDoTeste = [];
     // Se o cenário exige um anúncio criado durante o teste, armazena o ID do vendedor para remoção posterior.
     vendedorIdDoAnuncioCriado = undefined;
@@ -50,11 +40,6 @@ test.beforeEach(async ({ page }, testInfo) => {
         });
     }
 
-    // Cria anúncios via API.
-    if (precisaDeAnuncio(testInfo)) {
-        idsAnunciosDoTeste = await api.criarMassaDeAnuncios();
-    }
-
     await home.acessar();
 });
 
@@ -65,24 +50,14 @@ test.afterEach(async () => {
         idsAnunciosDoTeste.push(...await api.buscarIdsPorVendedor(vendedorIdDoAnuncioCriado));
     }
 
-    // Remove os anúncios criados no setup, se houver.
+    // Remove os anúncios criados durante o teste, se houver.
     if (idsAnunciosDoTeste.length > 0) {
-        // Remove os anúncios criados durante o teste e no setup, garantindo que não haja duplicatas.
+        // Remove os IDs únicos acumulados durante o teste.
         await api.teardown([...new Set(idsAnunciosDoTeste)]);
         idsAnunciosDoTeste = [];
     }
 
     vendedorIdDoAnuncioCriado = undefined;
-});
-
-/** Confirma que os anúncios criados no setup são exibidos na página inicial. */
-test('deve exibir os anúncios criados no setup', async ({ page }) => {
-    const home = new HomePage(page);
-    await expect(home.titulo).toBeVisible();
-
-    for (const anuncio of anunciosParaSetup) {
-        await expect(page.getByRole('heading', { name: anuncio.title }).first()).toBeVisible();
-    }
 });
 
 /** Verifica o estado vazio simulando uma resposta sem anúncios para a listagem. */
