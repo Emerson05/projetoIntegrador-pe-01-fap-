@@ -17,7 +17,7 @@ test.describe('API do VendeAí', () => {
     }); 
 
     // Confirma que a listagem de anúncios responde com sucesso e retorna um array.
-    test('deve listar os anúncios cadastrados', async ({ request }) => {
+    test('deve listar os anúncios cadastradoos', async ({ request }) => {
         const response = await request.get(`${baseUrl}/products`);
 
         expect(response.status()).toBe(200);
