@@ -198,11 +198,7 @@ test('não deve publicar anúncio com descrição de 606 caracteres', async ({ p
     expect(descricao).toHaveLength(606);
 
     await criar_anuncio.publicar();
-    // Aguarda o término das requisições do envio antes de consultar a lista.
-    await page.waitForLoadState('networkidle');
     await criar_anuncio.abrirListaDeAnuncios();
-    // Aguarda o carregamento dos anúncios antes de verificar que não foi publicado.
-    await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
 
@@ -231,9 +227,7 @@ test('não deve publicar anúncio com título composto apenas por caracteres esp
     // Confirma que a mensagem comunica a rejeição do anúncio.
     expect(mensagem).toMatch(/erro/i);
 
-    await page.waitForLoadState('networkidle');
     await criar_anuncio.abrirListaDeAnuncios();
-    await page.waitForLoadState('networkidle');
 
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
