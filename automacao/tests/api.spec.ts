@@ -14,7 +14,7 @@ test.describe('API do VendeAí', () => {
 
         expect(response.status()).toBe(200);
         expect(await response.text()).toBe('Hello World!');
-    });
+    }); 
 
     // Confirma que a listagem de anúncios responde com sucesso e retorna um array.
     test('deve listar os anúncios cadastrados', async ({ request }) => {
