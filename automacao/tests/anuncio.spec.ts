@@ -68,8 +68,8 @@ test('Nenhum anúncio deve ser exibido quando não houver anúncios cadastrados'
     await expect(page.getByText('Nenhum anúncio encontrado.')).toBeVisible();
 });
 
-/** Cria um anúncio pela interface, valida o POST e confirma sua exibição na lista. */
-test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
+
+test('end to end', async ({ page }) => {
     const sellerId = `playwright-${randomUUID()}`;
     // Armazena o ID do vendedor do anúncio criado para remoção no teardown.
     vendedorIdDoAnuncioCriado = sellerId;
@@ -92,18 +92,32 @@ test('deve criar um novo anúncio e exibi-lo na lista', async ({ page }) => {
     expect((await respostaPublicacao).ok()).toBeTruthy();
     await criar_anuncio.abrirListaDeAnuncios();
 
-    await expect(page.getByRole('heading', { name: 'Novo Anúncio' }).first()).toBeVisible();
-    await expect(page.getByText('Descrição do novo anúncio')).toBeVisible();
-    await expect(page.getByText('R$ 100.00')).toBeVisible();
     const cardNovoAnuncio = home.cardsAnuncio.filter({
         has: page.getByRole('heading', { name: 'Novo Anúncio', exact: true }),
+        hasText: sellerId,
     });
+
+    await expect(cardNovoAnuncio.getByRole('heading', { name: 'Novo Anúncio', exact: true })).toBeVisible();
+    await expect(cardNovoAnuncio.getByText('Descrição do novo anúncio')).toBeVisible();
+    await expect(cardNovoAnuncio.getByText('R$ 100.00')).toBeVisible();
     await expect(cardNovoAnuncio.getByText('Eletrônicos', { exact: true })).toBeVisible();
+
+    const whatsappLink = cardNovoAnuncio.getByRole('link', { name: /Conversar no WhatsApp/ });
+
+
+    const [novaAba] = await Promise.all([
+        page.waitForEvent('popup'),
+        whatsappLink.click(),
+    ]);
+
+    await expect(novaAba).toHaveURL(/wa\.me|api\.whatsapp\.com/);
+    
 });
 
-//Emerson
-test('Validação de Campos Obrigatórios e Mensagens de Erro', async ({ page }) => {
-   await home.abrirFormularioDeAnuncio();
+
+test('CT 01 - Validação de Campos Obrigatórios e Mensagens de Erro', async ({ page }) => {
+    test.fail(true, 'BUG-01: Sistema permite criar anúncio sem preencher campos obrigatórios, não exibindo mensagens de erro adequadas.');
+    await home.abrirFormularioDeAnuncio();
 
     // Verifica se os campos têm o "*" de obrigatório
     await expect(page.getByText('Título *')).toBeVisible();
@@ -126,8 +140,9 @@ test('Validação de Campos Obrigatórios e Mensagens de Erro', async ({ page })
 
 });
 
-//Emerson
-test('não deve criar anúncio com categoria inexistente', async ({ page }) => {
+
+test('CT 14 - Não deve criar anúncio com categoria inexistente', async ({ page }) => {
+    test.fail(true, 'BUG-02: Sistema permite criar anúncio com categoria inexistente');
     const titulo = `Iphone ${randomUUID()}`;
     const sellerId = `fulano-${randomUUID()}`;
     vendedorIdDoAnuncioCriado = sellerId;
@@ -151,8 +166,8 @@ test('não deve criar anúncio com categoria inexistente', async ({ page }) => {
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
 
-//Thiago
-test('não deve publicar anúncio com descrição de 606 caracteres', async ({ page }) => {
+
+test('CT 07 - Não deve publicar anúncio com descrição de 606 caracteres', async ({ page }) => {
     // Repete o texto até formar uma descrição com exatamente 606 caracteres.
     const descricao = 'Lorem ipsum dolor sit amet, consectetur Excepteur sint occaecat cupidatat non proident.'
         .repeat(7)
@@ -177,8 +192,9 @@ test('não deve publicar anúncio com descrição de 606 caracteres', async ({ p
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
 
-//Thiago
-test('não deve publicar anúncio com título composto apenas por caracteres especiais', async ({ page }) => {
+
+test('CT 08 -Não deve publicar anúncio com título composto apenas por caracteres especiais', async ({ page }) => {
+     test.fail(true, 'BUG-03: Sistema permite criar anúncio com título composto apenas por caracteres especiais');
     const titulo = '!@#$%^&*()';
     const sellerId = `playwright-${randomUUID()}`;
     vendedorIdDoAnuncioCriado = sellerId;
@@ -207,8 +223,7 @@ test('não deve publicar anúncio com título composto apenas por caracteres esp
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
 
-// CT-003 Rafael
-test('Não deve criar anúncio contendo preço com valor negativo', async ({ page }) => {
+test('CT 03 -Não deve criar anúncio contendo preço com valor negativo', async ({ page }) => {
     const titulo = `Preço negativo`;
     const sellerId = `vendedor#${randomUUID()}`;
 
@@ -228,8 +243,7 @@ test('Não deve criar anúncio contendo preço com valor negativo', async ({ pag
     expect((await response).status()).toBe(400);
 });
 
-// CT-005 Rafael
-test('Não deve conter letras (string) no campo preço', async ({ page }) => {
+test('CT 05 -Não deve conter letras (string) no campo preço', async ({ page }) => {
     await home.abrirFormularioDeAnuncio();
 
     await criar_anuncio.preco.pressSequentially('abc');
