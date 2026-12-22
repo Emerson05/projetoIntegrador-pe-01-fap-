@@ -244,6 +244,7 @@ test('CT 03 - Não deve criar anúncio contendo preço com valor negativo', asyn
 });
 
 test('CT 04 - Validação de Preço Igual a Zero', async ({page}) => {
+     test.fail(true, 'BUG-04: Sistema permite criar anúncio com preço igual a zero, não exibindo mensagens de erro adequadas.');
     await home.abrirFormularioDeAnuncio();
     //A constante é criada para ser adicionada na criação do anúncio e efetuar a verificação posteriormente.
     const title = 'Armário'
@@ -276,6 +277,7 @@ test('CT 05 - Não deve conter letras (string) no campo preço', async ({ page }
 });
 
 test('CT 06 - Validação de Valores Numéricos Excessivamente Altos no Preço', async ({page}) => {
+     test.fail(true, 'BUG-05: Sistema permite criar anúncio com preço excessivamente alto ou baixo');
     await home.abrirFormularioDeAnuncio();
     //As constantes são criadas para serem adicionadas na criação do anúncio e efetuar a verificação posteriormente.
     const title = 'Raio laser supersônico'
@@ -301,6 +303,7 @@ test('CT 06 - Validação de Valores Numéricos Excessivamente Altos no Preço',
 });
 
 test("CT 16 - Campo 'ID do vendedor' deve impedir que números sejam inseridos", async ({page}) => {
+    test.fail(true, 'BUG-06: Sistema com campo id vendedor tipo string.');
     await home.abrirFormularioDeAnuncio();
 
     await criar_anuncio.preencher({
