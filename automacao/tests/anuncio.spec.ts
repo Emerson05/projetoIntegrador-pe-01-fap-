@@ -69,7 +69,7 @@ test('Nenhum anúncio deve ser exibido quando não houver anúncios cadastrados'
 });
 
 
-test('end to end', async ({ page }) => {
+test('End to End', async ({ page }) => {
     const sellerId = `playwright-${randomUUID()}`;
     // Armazena o ID do vendedor do anúncio criado para remoção no teardown.
     vendedorIdDoAnuncioCriado = sellerId;
@@ -193,7 +193,7 @@ test('CT 07 - Não deve publicar anúncio com descrição de 606 caracteres', as
 });
 
 
-test('CT 08 -Não deve publicar anúncio com título composto apenas por caracteres especiais', async ({ page }) => {
+test('CT 08 - Não deve publicar anúncio com título composto apenas por caracteres especiais', async ({ page }) => {
      test.fail(true, 'BUG-03: Sistema permite criar anúncio com título composto apenas por caracteres especiais');
     const titulo = '!@#$%^&*()';
     const sellerId = `playwright-${randomUUID()}`;
@@ -223,7 +223,7 @@ test('CT 08 -Não deve publicar anúncio com título composto apenas por caracte
     await expect(page.getByRole('heading', { name: titulo, exact: true })).toHaveCount(0);
 });
 
-test('CT 03 -Não deve criar anúncio contendo preço com valor negativo', async ({ page }) => {
+test('CT 03 - Não deve criar anúncio contendo preço com valor negativo', async ({ page }) => {
     const titulo = `Preço negativo`;
     const sellerId = `vendedor#${randomUUID()}`;
 
@@ -243,7 +243,7 @@ test('CT 03 -Não deve criar anúncio contendo preço com valor negativo', async
     expect((await response).status()).toBe(400);
 });
 
-test('CT 05 -Não deve conter letras (string) no campo preço', async ({ page }) => {
+test('CT 05 - Não deve conter letras (string) no campo preço', async ({ page }) => {
     await home.abrirFormularioDeAnuncio();
 
     await criar_anuncio.preco.pressSequentially('abc');
@@ -251,3 +251,17 @@ test('CT 05 -Não deve conter letras (string) no campo preço', async ({ page })
 
     // await criar_anuncio.publicar();
 });
+
+test("CT 16 - Campo 'ID do vendedor' deve impedir que números sejam inseridos", async ({page}) => {
+    await home.abrirFormularioDeAnuncio();
+
+    await criar_anuncio.preencher({
+        title: 'Teste',
+        description: 'Descrição do teste de validação',
+        priceInCents: 1000,
+        sellerId: 'Vendedor 47',
+        categoryId: 'Teste',
+    });
+
+    await expect(criar_anuncio.vendedorId).not.toHaveValue(/\d/);
+})
