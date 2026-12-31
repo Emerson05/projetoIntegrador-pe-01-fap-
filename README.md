@@ -2,7 +2,20 @@
 
 Repositório de **documentação de QA** e **testes automatizados E2E e de API** para a plataforma **VendeAí** ([`GustavoDevSenai/vendeai`](https://github.com/GustavoDevSenai/vendeai)), um marketplace voltado à divulgação e negociação de produtos em uma comunidade.
 
-A aplicação testada é mantida em um repositório separado pelo time de desenvolvimento e fica na pasta `vendeai/` (ignorada no `.gitignore` deste repositório).
+A aplicação testada (build `v0.1.0`, conforme `vendeai/TESTING.md`) é mantida em um repositório separado pelo time de desenvolvimento e fica na pasta `vendeai/` (ignorada no `.gitignore` deste repositório).
+
+## Sumário
+
+- [Visão geral](#visão-geral)
+- [Tecnologias utilizadas](#tecnologias-utilizadas)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Pré-requisitos](#pré-requisitos)
+- [Variáveis de ambiente (`automacao/.env`)](#variáveis-de-ambiente-automacaoenv)
+- [Como executar os testes](#como-executar-os-testes)
+- [Cobertura de testes automatizados](#cobertura-de-testes-automatizados)
+- [Documentação de QA](#documentação-de-qa)
+- [Integração contínua (CI/CD)](#integração-contínua-cicd)
+- [Equipe de QA](#equipe-de-qa)
 
 ## Visão geral
 
@@ -52,7 +65,7 @@ projetoIntegrador-pe-01-fap-/
 ├── documentacao/
 │   ├── caso-de-teste.md                   # Especificação e relatório de execução (CT-VENDEAI-001 a 016)
 │   ├── plano-de-teste.md                  # Arquivo reservado para o plano de teste (vazio)
-│   └── relatorio-teste-exploratorio.md    # Arquivo reservado para relatório exploratório (vazio)
+│   └── relatorio-teste-exploratório.md    # Relatório de testes exploratórios (EXP-001 a EXP-0016)
 ├── vendeai/                               # Aplicação testada (não versionada aqui)
 ├── .gitignore
 └── README.md
@@ -135,12 +148,14 @@ O Playwright informa no terminal o endereço local do relatório. Abra esse ende
 
 ## Cobertura de testes automatizados
 
+A suíte conta atualmente com **15 testes automatizados** (`11` em `anuncio.spec.ts` e `4` em `api.spec.ts`), executados nos 3 projetos configurados no Playwright (`chromium`, `firefox` e `webkit`).
+
 ### Interface / E2E (`automacao/tests/anuncio.spec.ts`)
 
 | Cenário / CT | Descrição | Observação |
 | :--- | :--- | :--- |
 | Estado vazio | Verifica mensagem quando não há anúncios cadastrados | Simula `GET /products` retornando `[]` via `page.route` |
-| End to End | Publica um anúncio, valida exibição na listagem e redirecionamento para o WhatsApp | Teardown automático via MySQL |
+| End to End | Publica um anúncio, valida exibição na listagem e redirecionamento para o WhatsApp | Cobre os fluxos de `CT-VENDEAI-012` e `CT-VENDEAI-013`; teardown automático via MySQL |
 | CT 01 | Validação de campos obrigatórios e mensagens de erro | Marcado com `test.fail` (`BUG-01`) |
 | CT 03 | Rejeição de anúncio com preço negativo | Espera status HTTP `400` |
 | CT 04 | Validação de preço igual a zero | Marcado com `test.fail` (`BUG-04`) |
@@ -169,8 +184,12 @@ O Playwright informa no terminal o endereço local do relatório. Abra esse ende
 Os arquivos de documentação ficam em `documentacao/`:
 
 - **[`documentacao/caso-de-teste.md`](documentacao/caso-de-teste.md)** — Especificação técnica e relatório de execução dos 16 casos de teste (`CT-VENDEAI-001` a `CT-VENDEAI-016`), abrangendo cadastro, validação de dados, gestão de anúncios, usabilidade e acessibilidade, além de recomendações de melhoria.
+  - Resumo da tabela de status do documento: **4 aprovados** (`CT-003`, `CT-005`, `CT-012`, `CT-013`) e **12 reprovados** (`CT-001`, `CT-002`, `CT-004`, `CT-006`, `CT-007`*, `CT-008`, `CT-009`, `CT-010`, `CT-011`, `CT-014`, `CT-015`, `CT-016`).
+  - *Nota:* o `CT-VENDEAI-007` aparece como "Reprovado (Bug de Usabilidade)" na tabela de resumo e como "Aprovado com ressalvas" no detalhamento do caso.
+- **[`documentacao/relatorio-teste-exploratório.md`](documentacao/relatorio-teste-exploratório.md)** — Relatório de testes exploratórios executados entre 12/12/2026 e 15/12/2026, com **16 registros** (`EXP-001` a `EXP-0016`), sugestões de melhoria e considerações finais.
+  - Resumo dos resultados: **3 aprovados** (`EXP-003`, `EXP-005`, `EXP-0012`), **1 aprovado parcialmente** (`EXP-0013` — número fictício no ambiente de testes) e **12 bugs/problemas identificados** (`EXP-001`, `EXP-002`, `EXP-004`, `EXP-006`, `EXP-007`, `EXP-008`, `EXP-009`, `EXP-0010`, `EXP-0011`, `EXP-0014`, `EXP-0015`, `EXP-0016`).
+  - *Nota:* o relatório referencia imagens em `./imagens/evidencia1.png` a `./imagens/evidencia21.png`, que ainda não estão presentes na pasta `documentacao/imagens/`.
 - `documentacao/plano-de-teste.md` — Espaço reservado para o plano de teste *(ainda não preenchido)*.
-- `documentacao/relatorio-teste-exploratorio.md` — Espaço reservado para o relatório de testes exploratórios *(ainda não preenchido)*.
 
 ### Bugs conhecidos registrados na automação
 
@@ -204,9 +223,23 @@ Etapas executadas pelo pipeline:
 
 ## Equipe de QA
 
-Conforme registrado em [`documentacao/caso-de-teste.md`](documentacao/caso-de-teste.md):
+### Testes Exploratórios
+
+- Maria Clara
+- Carlos Henrique
+- Vandeson Barbosa
+
+### Casos de Teste
 
 - Anna Carolina
 - Emmily Kathylen
 - Ivis Alexandre
 - Marcelo Allan
+
+### Testes Automatizados
+
+- Emerson Do Nascimento
+- Cauan Abraão
+- Rafael Matos
+- Murillo Santos
+- Thiago Yuji
