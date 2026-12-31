@@ -26,7 +26,7 @@ Este projeto combina:
 - **Limpeza automática de dados (teardown)** diretamente no banco MySQL após os testes E2E;
 - **Execução padronizada em Docker**, garantindo o mesmo ambiente localmente e no CI;
 - **Pipeline de CI no GitHub Actions** com publicação automática do relatório HTML e evidências;
-- **Documentação de QA** (testes exploratórios e casos de teste) mapeando validações funcionais, visuais, de usabilidade e bugs conhecidos.
+- **Documentação de QA** (plano de teste, testes exploratórios e casos de teste) mapeando escopo, estratégia, validações funcionais, visuais, de usabilidade e bugs conhecidos.
 
 ## Tecnologias utilizadas
 
@@ -66,7 +66,7 @@ projetoIntegrador-pe-01-fap-/
 │   ├── imagens/                           # Evidências visuais (relatório exploratório e casos de teste)
 │   │   └── caso-de-teste/                 # Evidências extraídas de caso-de-teste.md (ct-001.png a ct-014.png)
 │   ├── caso-de-teste.md                   # Especificação e relatório de execução (CT-VENDEAI-001 a 016)
-│   ├── plano-de-teste.md                  # Arquivo reservado para o plano de teste (vazio)
+│   ├── plano-de-teste.md                  # Plano de teste (escopo, estratégia, critérios e riscos)
 │   └── relatorio-teste-exploratorio.md    # Relatório de testes exploratórios (EXP-001 a EXP-0016)
 ├── vendeai/                               # Aplicação testada (não versionada aqui)
 ├── .gitignore
@@ -185,12 +185,12 @@ A suíte conta atualmente com **15 testes automatizados** (`11` em `anuncio.spec
 
 Os arquivos de documentação ficam em `documentacao/`:
 
+- **[`documentacao/plano-de-teste.md`](documentacao/plano-de-teste.md)** — Plano de teste da plataforma VendeAí, definindo escopo e funcionalidades críticas, itens fora do escopo (9 melhorias não contempladas nesta entrega), tipos e níveis de teste (funcional, validação de dados, usabilidade, interface/responsividade, exploratório, API; integração, sistema e aceitação), ambientes e ferramentas, critérios de entrada e saída, além de restrições e riscos do projeto.
 - **[`documentacao/caso-de-teste.md`](documentacao/caso-de-teste.md)** — Especificação técnica e relatório de execução dos 16 casos de teste (`CT-VENDEAI-001` a `CT-VENDEAI-016`), abrangendo cadastro, validação de dados, gestão de anúncios, usabilidade e acessibilidade, além de recomendações de melhoria e evidências visuais em `documentacao/imagens/caso-de-teste/`.
   - Resumo da tabela de status do documento: **4 aprovados** (`CT-003`, `CT-005`, `CT-012`, `CT-013`) e **12 reprovados** (`CT-001`, `CT-002`, `CT-004`, `CT-006`, `CT-007`*, `CT-008`, `CT-009`, `CT-010`, `CT-011`, `CT-014`, `CT-015`, `CT-016`).
   - *Nota:* o `CT-VENDEAI-007` aparece como "Reprovado (Bug de Usabilidade)" na tabela de resumo e como "Aprovado com ressalvas" no detalhamento do caso.
 - **[`documentacao/relatorio-teste-exploratorio.md`](documentacao/relatorio-teste-exploratorio.md)** — Relatório de testes exploratórios executados entre 12/12/2026 e 15/12/2026, com **16 registros** (`EXP-001` a `EXP-0016`), evidências visuais em `documentacao/imagens/` (`evidencia1.png` a `evidencia21.png`) referenciadas por caminho relativo (compatível com o GitHub e visualizadores locais), sugestões de melhoria e considerações finais.
   - Resumo dos resultados: **3 aprovados** (`EXP-003`, `EXP-005`, `EXP-0012`), **1 aprovado parcialmente** (`EXP-0013` — número fictício no ambiente de testes) e **12 bugs/problemas identificados** (`EXP-001`, `EXP-002`, `EXP-004`, `EXP-006`, `EXP-007`, `EXP-008`, `EXP-009`, `EXP-0010`, `EXP-0011`, `EXP-0014`, `EXP-0015`, `EXP-0016`).
-- `documentacao/plano-de-teste.md` — Espaço reservado para o plano de teste *(ainda não preenchido)*.
 
 ### Bugs conhecidos registrados na automação
 
@@ -224,22 +224,29 @@ Etapas executadas pelo pipeline:
 
 ## Equipe de QA
 
+### Plano de Teste
+
+- Ester Cristine - Líder supervisora
+- Franciele Alice
+- Guilherme David
+- Nilton Gabriel
+
 ### Testes Exploratórios
 
 - Maria Clara
-- Carlos Henrique
+- Carlos Henrique - Líder supervisor
 - Vandeson Barbosa
 
 ### Casos de Teste
 
 - Anna Carolina
-- Emmily Kathylen
+- Emmily Kathylen - Líder supervisora
 - Ivis Alexandre
 - Marcelo Allan
 
 ### Testes Automatizados
 
-- Emerson Do Nascimento
+- Emerson Do Nascimento  - Líder supervisor
 - Cauan Abraão
 - Rafael Matos
 - Murillo Santos
