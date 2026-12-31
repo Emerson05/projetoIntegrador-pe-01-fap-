@@ -33,7 +33,7 @@ EXP-001 – Falta de identificação dos campos obrigatórios e mensagens de val
 
 **Evidência:** 
 
-**![][image1]**
+![Evidência 1 — EXP-001][image1]
 
 **Informações adicionais:** 
 
@@ -66,7 +66,7 @@ EXP-002 – Título do anúncio ultrapassa os limites do formulário
 
 **Evidências:**
 
-**![][image2]**
+![Evidência 2 — EXP-002][image2]
 
 **Informações adicionais:** 
 
@@ -93,7 +93,7 @@ EXP-003 – Validação de preço negativo
 **Classificação:** Teste aprovado.
 
 **Evidências:**   
-**![][image3]**
+![Evidência 3 — EXP-003][image3]
 
 **Informações adicionais:** 
 
@@ -122,7 +122,7 @@ EXP \-004 –  Validação de anúncio com preço igual a zero
 **Justificativa:** A severidade é baixa porque a falha não compromete o funcionamento geral da aplicação, mas permite criar anúncios com valores que ferem a regra de negócio e podem confundir o comprador. A prioridade é média porque acontece na tela principal mas não trava o usuário. 
 
 **Evidências:**  
-![][image4]
+![Evidência 4 — EXP-004][image4]
 
 **Informações adicionais:** 
 
@@ -147,7 +147,7 @@ EXP \-005 – Anúncio com letras no campo de preço
 **Classificação:** Teste aprovado.
 
 **Evidências :**   
-![][image5]
+![Evidência 5 — EXP-005][image5]
 
 **Informações adicionais:** 
 
@@ -182,10 +182,12 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Máquina 1:**
 
-**![][image6]![][image7]**
+![Evidência 6 — EXP-006 (Máquina 1)][image6]
+
+![Evidência 7 — EXP-006 (Máquina 1)][image7]
 
 **Máquina 2:**  
-**![][image8]**
+![Evidência 8 — EXP-006 (Máquina 2)][image8]
 
 **Informações adicionais:**
 
@@ -216,7 +218,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidências:** 
 
-![][image9]
+![Evidência 9 — EXP-007][image9]
 
 **Informações adicionais:**
 
@@ -250,7 +252,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidência:** 
 
-![][image10]
+![Evidência 10 — EXP-008][image10]
 
 **Informações adicionais:**
 
@@ -283,7 +285,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidências:**
 
-**![][image11]**
+![Evidência 11 — EXP-009][image11]
 
 **Informações adicionais:**
 
@@ -316,7 +318,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidência:**
 
-![][image12]
+![Evidência 12 — EXP-0010][image12]
 
  **EXP \- 0011 – Alteração de status do anúncio** 
 
@@ -348,7 +350,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidência:**
 
-**![][image13]**
+![Evidência 13 — EXP-0011][image13]
 
 **Informações adicionais:**
 
@@ -380,9 +382,11 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidência:** 
 
-![][image14]  
-**![][image15]**  
-**![][image16]**
+![Evidência 14 — EXP-0012][image14]
+
+![Evidência 15 — EXP-0012][image15]
+
+![Evidência 16 — EXP-0012][image16]
 
 **Informações adicionais:**
 
@@ -413,7 +417,9 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 **Classificação:** Teste aprovado parcialmente – redirecionamento e preenchimento da mensagem automática funcionando conforme esperado. Não foi possível validar se o número apresentado corresponde ao contato real do vendedor, pois foi utilizado um número fictício no ambiente de testes.
 
 **Evidência:**   
-![][image17]![][image18]
+![Evidência 17 — EXP-0013][image17]
+
+![Evidência 18 — EXP-0013][image18]
 
 **Informações adicionais:**
 
@@ -446,7 +452,9 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 **Falha:** O sistema não valida a existência da categoria, aceitando qualquer texto aleatório como categoria válida ao criar um anúncio.  
 **Justificativa:** A severidade é baixa, pois o sistema não quebra e conclui a publicação do anúncio. A prioridade é média, pois permite a criação de anúncios vinculados a categorias inexistentes, o que pode prejudicar a organização e a busca dos anúncios.
 
-**Evidência:                            ![][image19]**
+**Evidência:**
+
+![Evidência 19 — EXP-0014][image19]
 
 **Informações adicionais:**
 
@@ -476,7 +484,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 
 **Evidência:**
 
-**![][image20]**
+![Evidência 20 — EXP-0015][image20]
 
 **Informações adicionais:**
 
@@ -509,7 +517,7 @@ EXP \-006 – Validação de valores excessivamente altos no campo preço
 **Justificativa:** A severidade é baixa porque a falha está relacionada à validação de um campo específico e não representa, por si só, a interrupção do funcionamento do sistema. A prioridade é média porque a ausência dessa validação pode permitir o preenchimento de informações inconsistentes, comprometendo a integridade dos dados do anúncio.
 
 **Evidência:**  
-**![][image21]**
+![Evidência 21 — EXP-0016][image21]
 
 **Informações adicionais:**
 
